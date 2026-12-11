@@ -23,6 +23,7 @@ router.get("/", async (req, res) => {
             .sort({ createdAt: -1 });
 
         res.status(200).json(posts);
+
     } catch (error) {
         res.status(500).json({
             message: "Unable to fetch blogs",
@@ -42,9 +43,22 @@ router.post("/", protect, async (req, res) => {
             });
         }
 
-        if (!categories.includes(category)) {
+        if (
+            typeof title !== "string" ||
+            typeof content !== "string"
+        ) {
             return res.status(400).json({
-                message: "Invalid blog category"
+                message: "Invalid title or content"
+            });
+        }
+
+        if (
+            !categories.includes(category) ||
+            !title.trim() ||
+            !content.trim()
+        ) {
+            return res.status(400).json({
+                message: "Invalid blog details"
             });
         }
 
@@ -121,7 +135,10 @@ router.delete("/:id", protect, async (req, res) => {
             });
         }
 
-        if (post.author.toString() !== req.user._id.toString()) {
+        if (
+            post.author.toString() !==
+            req.user._id.toString()
+        ) {
             return res.status(403).json({
                 message: "You can delete only your own blog"
             });
