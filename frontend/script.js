@@ -1,6 +1,12 @@
-const API = "https://veera-blog.onrender.com";
 
-// GET LOGIN DETAILS
+// API CONFIGURATION
+const API =
+    window.location.hostname === "localhost" ||
+    window.location.hostname === "127.0.0.1"
+        ? "http://localhost:5000"
+        : "https://veera-blog.onrender.com";
+
+// AUTH DETAILS
 function getToken() {
     return localStorage.getItem("veeraToken");
 }
@@ -15,15 +21,13 @@ function getUser() {
 
 // HTML SECURITY
 function escapeHTML(value) {
-    return String(value ?? "").replace(/[&<>"']/g, function (char) {
-        return {
-            "&": "&amp;",
-            "<": "&lt;",
-            ">": "&gt;",
-            '"': "&quot;",
-            "'": "&#039;"
-        }[char];
-    });
+    return String(value ?? "").replace(/[&<>"']/g, char => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#039;"
+    })[char]);
 }
 
 // AUTH MODAL
@@ -45,6 +49,14 @@ function showAuth(mode) {
         nameField.required = mode === "register";
     }
 
+    document.getElementById("authTitle").textContent =
+        mode === "register" ? "Create Account" : "Welcome Back!";
+
+    document.getElementById("authSubtitle").textContent =
+        mode === "register"
+            ? "Join VEERA BLOG today"
+            : "Login to your account";
+
     if (submitButton) {
         submitButton.textContent =
             mode === "register" ? "Create Account" : "Login";
@@ -60,7 +72,7 @@ function switchAuth() {
     showAuth(authMode === "login" ? "register" : "login");
 }
 
-// AUTH FORM
+// AUTHENTICATION FORM
 const authForm = document.getElementById("authForm");
 
 if (authForm) {
@@ -71,7 +83,18 @@ if (authForm) {
         const email = document.getElementById("authEmail").value.trim();
         const password = document.getElementById("authPassword").value;
 
-        const endpoint = authMode === "register" ? "register" : "login";
+        if (authMode === "register" && !name) {
+            alert("Please enter your name.");
+            return;
+        }
+
+        const endpoint =
+            authMode === "register" ? "register" : "login";
+
+        const button = document.getElementById("authSubmit");
+
+        button.disabled = true;
+        button.textContent = "Please wait...";
 
         try {
             const response = await fetch(`${API}/api/auth/${endpoint}`, {
@@ -89,21 +112,34 @@ if (authForm) {
             const data = await response.json();
 
             if (!response.ok) {
-                alert(data.message || "Authentication failed");
+                alert(data.message || "Authentication failed.");
+                return;
+            }
+
+            if (!data.token || !data.user) {
+                alert("Invalid server response.");
                 return;
             }
 
             localStorage.setItem("veeraToken", data.token);
-            localStorage.setItem("veeraUser", JSON.stringify(data.user));
+            localStorage.setItem(
+                "veeraUser",
+                JSON.stringify(data.user)
+            );
 
             closeAuth();
             authForm.reset();
-
             updateNavbar();
-            alert("Welcome to VEERA BLOG!");
+
+            alert(data.message || "Welcome to VEERA BLOG!");
 
         } catch (error) {
+            console.error("Authentication Error:", error);
             alert("Server connection failed. Please try again.");
+        } finally {
+            button.disabled = false;
+            button.textContent =
+                authMode === "register" ? "Create Account" : "Login";
         }
     });
 }
@@ -111,14 +147,14 @@ if (authForm) {
 // NAVBAR
 function updateNavbar() {
     const user = getUser();
-    const nav = document.querySelector(".nav-buttons");
+    const nav = document.querySelector(".nav-actions");
 
     if (!nav) return;
 
     if (getToken() && user) {
         nav.innerHTML = `
             <span>Welcome, ${escapeHTML(user.name)}</span>
-            <button onclick="logout()">Logout</button>
+            <button class="login-btn" onclick="logout()">Logout</button>
         `;
     }
 }
@@ -132,7 +168,7 @@ function logout() {
     location.reload();
 }
 
-// OPEN BLOG EDITOR
+// CREATE BLOG
 function createPost() {
     if (!getToken()) {
         alert("Please login first to write a blog.");
@@ -151,11 +187,10 @@ function createPost() {
 function closeEditor() {
     const editor = document.getElementById("blogEditor");
     const form = document.getElementById("blogForm");
+    const counter = document.getElementById("wordCount");
 
     if (editor) editor.style.display = "none";
     if (form) form.reset();
-
-    const counter = document.getElementById("wordCount");
 
     if (counter) {
         counter.textContent = "0 / 10000 characters";
@@ -183,21 +218,30 @@ if (blogForm) {
     blogForm.addEventListener("submit", async function (event) {
         event.preventDefault();
 
-        const title = document.getElementById("blogTitle").value.trim();
-        const category = document.getElementById("blogCategory").value;
-        const content = document.getElementById("blogContent").value.trim();
+        if (!getToken()) {
+            alert("Please login first.");
+            showAuth("login");
+            return;
+        }
+
+        const title =
+            document.getElementById("blogTitle").value.trim();
+
+        const category =
+            document.getElementById("blogCategory").value;
+
+        const content =
+            document.getElementById("blogContent").value.trim();
 
         if (!title || !category || !content) {
             alert("Please fill all blog fields.");
             return;
         }
 
-        const publishButton = document.getElementById("publishBtn");
+        const button = document.getElementById("publishBtn");
 
-        if (publishButton) {
-            publishButton.disabled = true;
-            publishButton.textContent = "Publishing...";
-        }
+        button.disabled = true;
+        button.textContent = "Publishing...";
 
         try {
             const response = await fetch(`${API}/api/posts`, {
@@ -226,12 +270,11 @@ if (blogForm) {
             await loadBlogs();
 
         } catch (error) {
+            console.error("Publish Error:", error);
             alert("Unable to publish. Please try again.");
         } finally {
-            if (publishButton) {
-                publishButton.disabled = false;
-                publishButton.textContent = "Publish Blog";
-            }
+            button.disabled = false;
+            button.textContent = "Publish Your Story →";
         }
     });
 }
@@ -247,23 +290,30 @@ async function loadBlogs() {
         const posts = await response.json();
 
         if (!response.ok) {
-            throw new Error("Unable to load blogs");
+            throw new Error(posts.message || "Unable to load blogs");
         }
 
-        if (!posts.length) {
+        if (!Array.isArray(posts) || posts.length === 0) {
             container.innerHTML = `
-                <p class="empty-message">
-                    No blogs published yet. Be the first to write!
-                </p>
+                <div class="empty-state">
+                    <div>📝</div>
+                    <h3>Stories are waiting!</h3>
+                    <p>Be the first to share something amazing.</p>
+                </div>
             `;
             return;
         }
 
         const currentUser = getUser();
+        const currentUserId = currentUser?._id || currentUser?.id;
 
         container.innerHTML = posts.map(post => {
-            const authorId = post.author?._id;
-            const isOwner = currentUser && authorId === currentUser._id;
+            const authorId =
+                post.author?._id || post.author?.id;
+
+            const isOwner =
+                currentUserId && authorId &&
+                String(currentUserId) === String(authorId);
 
             const date = post.createdAt
                 ? new Date(post.createdAt).toLocaleDateString()
@@ -271,6 +321,7 @@ async function loadBlogs() {
 
             return `
                 <article class="blog-card">
+
                     <span class="blog-category">
                         ${escapeHTML(post.category || "Uncategorized")}
                     </span>
@@ -282,33 +333,40 @@ async function loadBlogs() {
                     </p>
 
                     <div class="blog-meta">
-                        <span>By ${escapeHTML(post.author?.name || "Unknown")}</span>
+                        <span>
+                            By ${escapeHTML(post.author?.name || "Unknown")}
+                        </span>
+
                         <span>${escapeHTML(date)}</span>
                     </div>
 
                     <div class="blog-actions">
-                        <button onclick="showComments('${post._id}')">
+
+                        <button onclick="showComments('${escapeHTML(post._id)}')">
                             Comments (${post.comments?.length || 0})
                         </button>
 
                         ${isOwner ? `
-                            <button onclick="deletePost('${post._id}')">
+                            <button onclick="deletePost('${escapeHTML(post._id)}')">
                                 Delete
                             </button>
                         ` : ""}
+
                     </div>
                 </article>
             `;
         }).join("");
 
     } catch (error) {
+        console.error("Load Blogs Error:", error);
+
         container.innerHTML = `
             <p>Unable to load blogs. Please try again later.</p>
         `;
     }
 }
 
-// COMMENTS
+// ADD COMMENTS
 async function showComments(postId) {
     if (!getToken()) {
         alert("Please login to comment.");
@@ -326,16 +384,19 @@ async function showComments(postId) {
     }
 
     try {
-        const response = await fetch(`${API}/api/posts/${postId}/comments`, {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json",
-                "Authorization": `Bearer ${getToken()}`
-            },
-            body: JSON.stringify({
-                text: comment
-            })
-        });
+        const response = await fetch(
+            `${API}/api/posts/${postId}/comments`,
+            {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    "Authorization": `Bearer ${getToken()}`
+                },
+                body: JSON.stringify({
+                    text: comment.trim()
+                })
+            }
+        );
 
         const data = await response.json();
 
@@ -348,6 +409,7 @@ async function showComments(postId) {
         await loadBlogs();
 
     } catch (error) {
+        console.error("Comment Error:", error);
         alert("Unable to add comment.");
     }
 }
@@ -359,12 +421,15 @@ async function deletePost(postId) {
     }
 
     try {
-        const response = await fetch(`${API}/api/posts/${postId}`, {
-            method: "DELETE",
-            headers: {
-                "Authorization": `Bearer ${getToken()}`
+        const response = await fetch(
+            `${API}/api/posts/${postId}`,
+            {
+                method: "DELETE",
+                headers: {
+                    "Authorization": `Bearer ${getToken()}`
+                }
             }
-        });
+        );
 
         const data = await response.json();
 
@@ -377,6 +442,7 @@ async function deletePost(postId) {
         await loadBlogs();
 
     } catch (error) {
+        console.error("Delete Error:", error);
         alert("Unable to delete blog.");
     }
 }
