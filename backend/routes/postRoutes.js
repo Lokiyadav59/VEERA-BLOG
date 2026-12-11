@@ -1,7 +1,7 @@
 
 const express = require("express");
 const Post = require("../models/Post");
-const protect = require("../middleware/authMiddleware");
+const protect = require("../middlewares/authMiddleware");
 
 const router = express.Router();
 
