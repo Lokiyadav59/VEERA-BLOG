@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VEERA BLOG | Share Your Story</title>
+
+    <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+
+<body>
+
+<!-- NAVBAR -->
+<header class="navbar">
+    <div class="logo">VEERA<span>BLOG.</span></div>
+
+    <nav>
+        <a href="#home">Home</a>
+        <a href="#blogs">Explore</a>
+        <a href="#about">About</a>
+    </nav>
+
+    <div class="nav-actions">
+        <button class="login-btn" onclick="showAuth('login')">Login</button>
+        <button class="signup-btn" onclick="showAuth('register')">Get Started</button>
+    </div>
+</header>
+
+<!-- HERO -->
+<section class="hero" id="home">
+
+    <div class="hero-content">
+        <span class="tag">WELCOME TO VEERA BLOG</span>
+
+        <h1>Ideas Worth<br><span>Sharing.</span></h1>
+
+        <p>
+            Discover amazing stories, share your knowledge
+            and connect with people through the power of words.
+        </p>
+
+        <div class="hero-buttons">
+            <a href="#blogs" class="primary-btn">Explore Blogs →</a>
+            <button class="secondary-btn" onclick="createPost()">Start Writing</button>
+        </div>
+
+        <div class="hero-stats">
+            <div>
+                <strong>Creative</strong>
+                <small>Community</small>
+            </div>
+
+            <div>
+                <strong>Unlimited</strong>
+                <small>Stories</small>
+            </div>
+
+            <div>
+                <strong>Open</strong>
+                <small>For Everyone</small>
+            </div>
+        </div>
+    </div>
+
+    <div class="hero-art">
+        <div class="art-card">
+            <div class="art-top">✦ FEATURED STORY</div>
+            <div class="art-icon">✍️</div>
+            <h2>Your Story<br>Begins Here.</h2>
+            <p>Write. Share. Inspire.</p>
+            <div class="art-bottom">VEERA BLOG — 2026</div>
+        </div>
+    </div>
+
+</section>
+
+<!-- BLOGS -->
+<section class="blogs-section" id="blogs">
+
+    <div class="section-heading">
+        <div>
+            <span class="tag">OUR COMMUNITY</span>
+            <h2>Explore Stories</h2>
+            <p>Fresh ideas and inspiring thoughts from our writers.</p>
+        </div>
+
+        <button class="signup-btn" onclick="createPost()">
+            + Create Post
+        </button>
+    </div>
+
+    <div class="blog-grid" id="blogContainer">
+        <div class="empty-state">
+            <div>📝</div>
+            <h3>Stories are waiting!</h3>
+            <p>Be the first to share something amazing.</p>
+            <button class="primary-btn" onclick="createPost()">
+                Write Your First Blog
+            </button>
+        </div>
+    </div>
+
+</section>
+
+<!-- ABOUT -->
+<section class="about-section" id="about">
+    <span class="tag">OUR PURPOSE</span>
+    <h2>Every Story Matters.</h2>
+    <p>
+        VEERA BLOG is a creative space where ideas become
+        stories and stories inspire people.
+    </p>
+</section>
+
+<!-- BLOG EDITOR -->
+<div class="modal" id="blogEditor">
+    <div class="modal-box editor-box">
+
+        <button class="close-btn" onclick="closeEditor()">×</button>
+
+        <span class="tag">VEERA BLOG STUDIO</span>
+
+        <h2>Create Your Story ✍️</h2>
+        <p>Share your ideas with the world.</p>
+
+        <form id="blogForm">
+
+            <label for="blogTitle">Blog Title</label>
+            <input
+                type="text"
+                id="blogTitle"
+                placeholder="Enter an attractive title..."
+                maxlength="120"
+                required
+            >
+
+            <label for="blogCategory">Category</label>
+            <select id="blogCategory" required>
+                <option value="">Select Category</option>
+                <option value="Technology">Technology</option>
+                <option value="Education">Education</option>
+                <option value="Lifestyle">Lifestyle</option>
+                <option value="Business">Business</option>
+                <option value="Travel">Travel</option>
+                <option value="Personal">Personal</option>
+                <option value="Other">Other</option>
+            </select>
+
+            <label for="blogContent">Blog Content</label>
+            <textarea
+                id="blogContent"
+                placeholder="Start writing your story here..."
+                rows="9"
+                maxlength="10000"
+                required
+            ></textarea>
+
+            <p id="wordCount">0 characters</p>
+
+            <button type="submit" class="primary-btn full-btn" id="publishBtn">
+                Publish Your Story →
+            </button>
+
+        </form>
+    </div>
+</div>
+
+<!-- AUTHENTICATION -->
+<div class="modal" id="authModal">
+
+    <div class="modal-box">
+
+        <button class="close-btn" onclick="closeAuth()">×</button>
+
+        <h2 id="authTitle">Welcome Back!</h2>
+        <p id="authSubtitle">Login to your account</p>
+
+        <form id="authForm">
+
+            <input
+                id="authName"
+                type="text"
+                placeholder="Your Name"
+                style="display:none"
+            >
+
+            <input
+                id="authEmail"
+                type="email"
+                placeholder="Email Address"
+                required
+            >
+
+            <input
+                id="authPassword"
+                type="password"
+                placeholder="Password"
+                required
+                minlength="6"
+            >
+
+            <button
+                class="primary-btn full-btn"
+                type="submit"
+                id="authSubmit"
+            >
+                Login
+            </button>
+
+        </form>
+
+        <p class="switch-text">
+            <span id="switchLabel">Don't have an account?</span>
+            <button type="button" onclick="switchAuth()" id="switchButton">
+                Register
+            </button>
+        </p>
+
+    </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+    <div class="logo">VEERA<span>BLOG.</span></div>
+
+    <p>Created with ❤️ by <strong>VEERA YADAV</strong></p>
+
+    <p>© 2026 VEERA BLOG. All Rights Reserved.</p>
+</footer>
+
+<script src="script.js"></script>
+
+</body>
+</html>
