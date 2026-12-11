@@ -1,6 +1,7 @@
+
 const express = require("express");
 const Post = require("../models/Post");
-const protect = require("../middleware/authmiddleware");
+const protect = require("../middleware/authMiddleware");
 
 const router = express.Router();
 
@@ -23,7 +24,6 @@ router.get("/", async (req, res) => {
             .sort({ createdAt: -1 });
 
         res.status(200).json(posts);
-
     } catch (error) {
         res.status(500).json({
             message: "Unable to fetch blogs",
@@ -75,7 +75,6 @@ router.post("/", protect, async (req, res) => {
             message: "Blog published successfully!",
             post: savedPost
         });
-
     } catch (error) {
         res.status(500).json({
             message: "Failed to create blog",
@@ -89,7 +88,7 @@ router.post("/:id/comments", protect, async (req, res) => {
     try {
         const { text } = req.body;
 
-        if (!text || !text.trim()) {
+        if (!text || typeof text !== "string" || !text.trim()) {
             return res.status(400).json({
                 message: "Comment cannot be empty"
             });
@@ -115,7 +114,6 @@ router.post("/:id/comments", protect, async (req, res) => {
             message: "Comment added successfully!",
             comments: post.comments
         });
-
     } catch (error) {
         res.status(500).json({
             message: "Failed to add comment",
@@ -149,7 +147,6 @@ router.delete("/:id", protect, async (req, res) => {
         res.status(200).json({
             message: "Blog deleted successfully!"
         });
-
     } catch (error) {
         res.status(500).json({
             message: "Delete failed",
