@@ -1,6 +1,6 @@
-const API = "http://localhost:5000";
+const API = "https://veera-blog.onrender.com";
 
-// GET SAVED LOGIN DETAILS
+// GET LOGIN DETAILS
 function getToken() {
     return localStorage.getItem("veeraToken");
 }
@@ -60,7 +60,7 @@ function switchAuth() {
     showAuth(authMode === "login" ? "register" : "login");
 }
 
-// AUTH FORM SUBMIT
+// AUTH FORM
 const authForm = document.getElementById("authForm");
 
 if (authForm) {
@@ -103,12 +103,12 @@ if (authForm) {
             alert("Welcome to VEERA BLOG!");
 
         } catch (error) {
-            alert("Server connection failed. Please check backend.");
+            alert("Server connection failed. Please try again.");
         }
     });
 }
 
-// NAVBAR UPDATE
+// NAVBAR
 function updateNavbar() {
     const user = getUser();
     const nav = document.querySelector(".nav-buttons");
@@ -123,11 +123,11 @@ function updateNavbar() {
     }
 }
 
+// LOGOUT
 function logout() {
     localStorage.removeItem("veeraToken");
     localStorage.removeItem("veeraUser");
 
-    updateNavbar();
     alert("Logged out successfully!");
     location.reload();
 }
@@ -156,7 +156,10 @@ function closeEditor() {
     if (form) form.reset();
 
     const counter = document.getElementById("wordCount");
-    if (counter) counter.textContent = "0 / 10000 characters";
+
+    if (counter) {
+        counter.textContent = "0 / 10000 characters";
+    }
 }
 
 // CHARACTER COUNTER
@@ -223,7 +226,7 @@ if (blogForm) {
             await loadBlogs();
 
         } catch (error) {
-            alert("Unable to publish. Please check your server.");
+            alert("Unable to publish. Please try again.");
         } finally {
             if (publishButton) {
                 publishButton.disabled = false;
@@ -300,25 +303,25 @@ async function loadBlogs() {
 
     } catch (error) {
         container.innerHTML = `
-            <p>Unable to load blogs. Please check your backend server.</p>
+            <p>Unable to load blogs. Please try again later.</p>
         `;
     }
 }
 
-// SHOW AND ADD COMMENTS
+// COMMENTS
 async function showComments(postId) {
+    if (!getToken()) {
+        alert("Please login to comment.");
+        showAuth("login");
+        return;
+    }
+
     const comment = prompt("Enter your comment:");
 
     if (comment === null) return;
 
     if (!comment.trim()) {
         alert("Comment cannot be empty.");
-        return;
-    }
-
-    if (!getToken()) {
-        alert("Please login to comment.");
-        showAuth("login");
         return;
     }
 
@@ -342,7 +345,7 @@ async function showComments(postId) {
         }
 
         alert("Comment added successfully!");
-        loadBlogs();
+        await loadBlogs();
 
     } catch (error) {
         alert("Unable to add comment.");
@@ -371,7 +374,7 @@ async function deletePost(postId) {
         }
 
         alert("Blog deleted successfully!");
-        loadBlogs();
+        await loadBlogs();
 
     } catch (error) {
         alert("Unable to delete blog.");
